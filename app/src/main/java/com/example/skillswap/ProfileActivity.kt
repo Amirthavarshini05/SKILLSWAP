@@ -21,28 +21,34 @@ class ProfileActivity : AppCompatActivity() {
         }
 
         val tvProfileName = findViewById<TextView>(R.id.tvProfileName)
+        val tvProfessionAge = findViewById<TextView>(R.id.tvProfessionAge)
         val tvProfileEmail = findViewById<TextView>(R.id.tvProfileEmail)
+        val tvBio = findViewById<TextView>(R.id.tvBio)
         val chipGroup = findViewById<ChipGroup>(R.id.chipGroupSkills)
         val btnLogout = findViewById<MaterialButton>(R.id.btnLogout)
 
-        // Static data for user profile
-        tvProfileName.text = "Amirthavarshini"
-        tvProfileEmail.text = "amirtha@skillswap.com"
-
-        // Dynamically add chips for user's skills
-        val mySkills = DataManager.skillList.filter { it.userName == "You" }
-        chipGroup.removeAllViews()
-        if (mySkills.isEmpty()) {
-            val chip = Chip(this)
-            chip.text = "No skills added yet"
-            chipGroup.addView(chip)
-        } else {
-            for (skill in mySkills) {
+        // Load data from DataManager
+        val profile = DataManager.userProfile
+        
+        if (profile.name.isNotEmpty()) {
+            tvProfileName.text = profile.name
+            tvProfessionAge.text = "${profile.profession}, ${profile.age}"
+            tvProfileEmail.text = profile.email
+            tvBio.text = profile.bio
+            
+            // Display interests as chips
+            chipGroup.removeAllViews()
+            for (interest in profile.interests) {
                 val chip = Chip(this)
-                chip.text = skill.skillName
-                chip.isCloseIconVisible = false
+                chip.text = interest
                 chipGroup.addView(chip)
             }
+        } else {
+            // Default/Fallback data if setup wasn't completed
+            tvProfileName.text = "Amirthavarshini"
+            tvProfessionAge.text = "Student, 21"
+            tvProfileEmail.text = "amirtha@skillswap.com"
+            tvBio.text = "Aspiring developer looking to swap skills in Kotlin and UI/UX."
         }
 
         btnLogout.setOnClickListener {

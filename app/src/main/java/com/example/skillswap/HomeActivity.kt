@@ -15,6 +15,7 @@ class HomeActivity : AppCompatActivity() {
 
     private lateinit var adapter: SkillAdapter
     private lateinit var recAdapter: RecommendationAdapter
+    private lateinit var catAdapter: CategoryAdapter
     private var filteredList = mutableListOf<Skill>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -24,6 +25,7 @@ class HomeActivity : AppCompatActivity() {
         val toolbar = findViewById<MaterialToolbar>(R.id.toolbar)
         val rvSkills = findViewById<RecyclerView>(R.id.rvSkills)
         val rvRecommendations = findViewById<RecyclerView>(R.id.rvRecommendations)
+        val rvCategories = findViewById<RecyclerView>(R.id.rvCategories)
         val etSearch = findViewById<TextInputEditText>(R.id.etSearch)
         val btnAddSkill = findViewById<ExtendedFloatingActionButton>(R.id.btnAddSkill)
 
@@ -40,6 +42,11 @@ class HomeActivity : AppCompatActivity() {
                 else -> false
             }
         }
+
+        // Setup Categories
+        catAdapter = CategoryAdapter(DataManager.categories)
+        rvCategories.layoutManager = LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false)
+        rvCategories.adapter = catAdapter
 
         // Setup AI Recommendations
         recAdapter = RecommendationAdapter(DataManager.recommendations)
@@ -77,7 +84,8 @@ class HomeActivity : AppCompatActivity() {
         } else {
             for (skill in DataManager.skillList) {
                 if (skill.skillName.contains(query, ignoreCase = true) ||
-                    skill.userName.contains(query, ignoreCase = true)
+                    skill.userName.contains(query, ignoreCase = true) ||
+                    skill.category.contains(query, ignoreCase = true)
                 ) {
                     filteredList.add(skill)
                 }

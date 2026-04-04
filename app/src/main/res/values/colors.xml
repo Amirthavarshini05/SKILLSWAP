@@ -3,30 +3,31 @@
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
 
-    <!-- SkillSwap Purple + Orange Theme -->
-    <color name="primary">#6750A4</color>
+    <!-- Professional SkillSwap Theme (Indigo & Slate) -->
+    <color name="primary">#1A237E</color> <!-- Deep Indigo -->
     <color name="onPrimary">#FFFFFF</color>
-    <color name="primaryContainer">#EADDFF</color>
-    <color name="onPrimaryContainer">#21005D</color>
+    <color name="primaryContainer">#E8EAF6</color>
+    <color name="onPrimaryContainer">#1A237E</color>
 
-    <color name="secondary">#F57C00</color>
+    <color name="secondary">#006064</color> <!-- Deep Teal -->
     <color name="onSecondary">#FFFFFF</color>
-    <color name="secondaryContainer">#FFE0B2</color>
-    <color name="onSecondaryContainer">#4D2B00</color>
+    <color name="secondaryContainer">#E0F2F1</color>
+    <color name="onSecondaryContainer">#004D40</color>
 
-    <color name="tertiary">#7D5260</color>
+    <color name="tertiary">#455A64</color> <!-- Blue Grey -->
     <color name="onTertiary">#FFFFFF</color>
-    <color name="tertiaryContainer">#FFD8E4</color>
-    <color name="onTertiaryContainer">#31111D</color>
+    <color name="tertiaryContainer">#CFD8DC</color>
+    <color name="onTertiaryContainer">#263238</color>
 
-    <color name="error">#B3261E</color>
+    <color name="error">#B71C1C</color>
     <color name="onError">#FFFFFF</color>
 
-    <color name="background">#FEF7FF</color>
-    <color name="onBackground">#1D1B20</color>
-    <color name="surface">#FEF7FF</color>
-    <color name="onSurface">#1D1B20</color>
-    <color name="surfaceVariant">#E7E0EC</color>
-    <color name="onSurfaceVariant">#49454F</color>
-    <color name="outline">#79747E</color>
+    <color name="background">#F5F7FA</color>
+    <color name="onBackground">#1C1C1E</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="onSurface">#1C1C1E</color>
+    <color name="surfaceVariant">#F0F2F5</color>
+    <color name="onSurfaceVariant">#44474E</color>
+    <color name="outline">#74777F</color>
+    <color name="outlineVariant">#C4C6D0</color>
 </resources>

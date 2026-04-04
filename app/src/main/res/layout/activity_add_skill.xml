@@ -52,12 +52,13 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnScanCertificate"
-                style="@style/Widget.Material3.Button.TonalButton"
+                style="@style/Widget.Material3.Button.OutlinedButton"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="AI Scan Certificate (Computer Vision)"
+                android:layout_height="56dp"
+                android:text="AI Scan Certificate"
                 app:icon="@android:drawable/ic_menu_camera"
-                android:layout_marginBottom="16dp" />
+                android:layout_marginBottom="24dp"
+                app:cornerRadius="16dp" />
 
             <com.google.android.material.textfield.TextInputLayout
                 android:layout_width="match_parent"
@@ -75,7 +76,7 @@
             <com.google.android.material.textfield.TextInputLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="Skill Description"
+                android:hint="Description"
                 android:layout_marginTop="16dp"
                 style="@style/Widget.Material3.TextInputLayout.OutlinedBox">
 
@@ -94,8 +95,7 @@
                 android:layout_height="56dp"
                 android:text="Publish Skill"
                 android:layout_marginTop="32dp"
-                app:cornerRadius="16dp"
-                app:backgroundTint="?attr/colorSecondary" />
+                app:cornerRadius="16dp" />
 
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
