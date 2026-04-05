@@ -2,6 +2,7 @@
 plugins {
     alias(libs.plugins.android.application) apply false
     alias(libs.plugins.kotlin.android) apply false
+    alias(libs.plugins.google.services) apply false
 }
 
 // Ensure the Kotlin extension isn't duplicated by specific AGP/Kotlin version mismatches

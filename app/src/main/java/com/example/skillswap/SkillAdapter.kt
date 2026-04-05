@@ -51,7 +51,8 @@ class SkillAdapter(private val skillList: List<Skill>) :
         }
 
         holder.btnRequest.setOnClickListener {
-            DataManager.requestList.add(0, RequestItem(skill.userName, "Requested to learn ${skill.skillName}", "Pending"))
+            // Track Sent Request separately
+            DataManager.sentRequests.add(0, RequestItem(skill.userName, "Requested to learn ${skill.skillName}", "Pending"))
             Toast.makeText(holder.itemView.context, "Request sent to ${skill.userName}!", Toast.LENGTH_SHORT).show()
         }
     }

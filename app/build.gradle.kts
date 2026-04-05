@@ -1,6 +1,7 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
+    alias(libs.plugins.google.services)
 }
 
 android {
@@ -49,7 +50,7 @@ dependencies {
     implementation(libs.play.services.mlkit.text.recognition)
     implementation(libs.tensorflow.lite)
 
-    // Firebase (existing)
+    // Firebase (using BOM)
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.auth)
     implementation(libs.firebase.firestore)
