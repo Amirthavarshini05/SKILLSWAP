@@ -3,7 +3,8 @@ package com.example.skillswap
 data class Recommendation(
     val userName: String,
     val skillName: String,
-    val matchScore: String
+    val matchScore: String,
+    val reason: String = "Matched based on your interests"
 )
 
 data class UserProfile(
@@ -35,6 +36,7 @@ object DataManager {
     )
 
     val skillList: MutableList<Skill> = mutableListOf(
+        Skill("AI Mentor", "Kotlin", "Master Kotlin with AI-driven learning paths", "Tech", "Expert", 4.9f, 50, "Remote"),
         Skill("Priya", "Java", "Can teach Java basics and OOP", "Tech", "Expert", 4.8f, 12, "1.2 km"),
         Skill("Arun", "Guitar", "Beginner guitar lessons", "Music", "Intermediate", 4.5f, 8, "0.5 km"),
         Skill("Meena", "UI/UX", "Can teach Figma and wireframing", "Design", "Expert", 4.9f, 25, "3.0 km"),
@@ -48,12 +50,7 @@ object DataManager {
         RequestItem("Divya", "Requested UI/UX exchange", "Rejected")
     )
 
-    val recommendations: MutableList<Recommendation> = mutableListOf(
-        Recommendation("Dr. Smith", "Machine Learning", "98% MATCH"),
-        Recommendation("Sarah J.", "Digital Marketing", "92% MATCH"),
-        Recommendation("Mike Ross", "Legal Research", "85% MATCH"),
-        Recommendation("Elena", "French Language", "80% MATCH")
-    )
+    val recommendations: MutableList<Recommendation> = mutableListOf()
 
     fun addSkill(skill: Skill) {
         skillList.add(0, skill)

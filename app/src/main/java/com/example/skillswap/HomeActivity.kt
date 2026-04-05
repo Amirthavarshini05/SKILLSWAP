@@ -4,6 +4,8 @@ import android.content.Intent
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
+import android.view.View
+import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -28,6 +30,7 @@ class HomeActivity : AppCompatActivity() {
         val rvCategories = findViewById<RecyclerView>(R.id.rvCategories)
         val etSearch = findViewById<TextInputEditText>(R.id.etSearch)
         val btnAddSkill = findViewById<ExtendedFloatingActionButton>(R.id.btnAddSkill)
+        val tvRecommendedTitle = findViewById<TextView>(R.id.tvRecommendedTitle) ?: null
 
         toolbar.setOnMenuItemClickListener { menuItem ->
             when (menuItem.itemId) {
@@ -48,8 +51,12 @@ class HomeActivity : AppCompatActivity() {
         rvCategories.layoutManager = LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false)
         rvCategories.adapter = catAdapter
 
-        // Setup AI Recommendations
-        recAdapter = RecommendationAdapter(DataManager.recommendations)
+        // ML: Smart AI Recommendations based on User Interests
+        val smartRecs = MLCVUtils.getSmartRecommendations(
+            DataManager.skillList,
+            DataManager.userProfile.interests
+        )
+        recAdapter = RecommendationAdapter(smartRecs)
         rvRecommendations.layoutManager = LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false)
         rvRecommendations.adapter = recAdapter
 
@@ -74,7 +81,18 @@ class HomeActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        refreshRecommendations()
         filterSkills("") 
+    }
+
+    private fun refreshRecommendations() {
+        val smartRecs = MLCVUtils.getSmartRecommendations(
+            DataManager.skillList,
+            DataManager.userProfile.interests
+        )
+        // Update adapter with new recommendations
+        recAdapter = RecommendationAdapter(smartRecs)
+        findViewById<RecyclerView>(R.id.rvRecommendations).adapter = recAdapter
     }
 
     private fun filterSkills(query: String) {

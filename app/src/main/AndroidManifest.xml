@@ -5,13 +5,19 @@
     <!-- Camera Permission for CV Certificate Scanning -->
     <uses-permission android:name="android.permission.CAMERA" />
 
-    <!-- Declaring hardware features to resolve lint warnings and Play Store filtering -->
+    <!-- Declaring hardware features -->
     <uses-feature
         android:name="android.hardware.camera"
         android:required="false" />
     <uses-feature
         android:name="android.hardware.camera.autofocus"
         android:required="false" />
+
+    <queries>
+        <intent>
+            <action android:name="android.media.action.IMAGE_CAPTURE" />
+        </intent>
+    </queries>
 
     <application
         android:allowBackup="true"

@@ -4,7 +4,10 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import android.widget.Toast
 import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.button.MaterialButton
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
 class RecommendationAdapter(private val recList: List<Recommendation>) :
     RecyclerView.Adapter<RecommendationAdapter.RecViewHolder>() {
@@ -13,6 +16,7 @@ class RecommendationAdapter(private val recList: List<Recommendation>) :
         val tvMatchScore: TextView = itemView.findViewById(R.id.tvMatchScore)
         val tvRecSkill: TextView = itemView.findViewById(R.id.tvRecSkill)
         val tvRecUser: TextView = itemView.findViewById(R.id.tvRecUser)
+        val btnRecView: MaterialButton = itemView.findViewById(R.id.btnRecView)
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecViewHolder {
@@ -24,7 +28,21 @@ class RecommendationAdapter(private val recList: List<Recommendation>) :
         val rec = recList[position]
         holder.tvMatchScore.text = rec.matchScore
         holder.tvRecSkill.text = rec.skillName
-        holder.tvRecUser.text = rec.userName
+        holder.tvRecUser.text = "by ${rec.userName}"
+
+        val showDialog = {
+            MaterialAlertDialogBuilder(holder.itemView.context)
+                .setTitle("AI Match Analysis")
+                .setMessage("Confidence Score: ${rec.matchScore}\n\nLogic: ${rec.reason}\n\nExpert ${rec.userName} is highly rated in ${rec.skillName} and matches your current learning path.")
+                .setPositiveButton("Connect") { _, _ ->
+                    Toast.makeText(holder.itemView.context, "Requesting connection...", Toast.LENGTH_SHORT).show()
+                }
+                .setNegativeButton("Close", null)
+                .show()
+        }
+
+        holder.btnRecView.setOnClickListener { showDialog() }
+        holder.itemView.setOnClickListener { showDialog() }
     }
 
     override fun getItemCount(): Int = recList.size

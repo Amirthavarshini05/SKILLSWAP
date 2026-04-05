@@ -53,9 +53,16 @@ class ProfileSetupActivity : AppCompatActivity() {
                 btnFinish.text = "AI Analyzing Interests..."
                 btnFinish.isEnabled = false
 
-                // Simulate AI recommendation generation
+                // Use the smart recommendation algorithm immediately
                 Handler(Looper.getMainLooper()).postDelayed({
-                    generateSmartRecommendations(selectedInterests)
+                    val smartRecs = MLCVUtils.getSmartRecommendations(
+                        DataManager.skillList,
+                        selectedInterests
+                    )
+                    
+                    DataManager.recommendations.clear()
+                    DataManager.recommendations.addAll(smartRecs)
+                    
                     Toast.makeText(this, "Profile setup complete!", Toast.LENGTH_LONG).show()
                     
                     val intent = Intent(this, HomeActivity::class.java)
@@ -64,29 +71,5 @@ class ProfileSetupActivity : AppCompatActivity() {
                 }, 1500)
             }
         }
-    }
-
-    private fun generateSmartRecommendations(interests: List<String>) {
-        val newRecs = mutableListOf<Recommendation>()
-        
-        if (interests.contains("Kotlin") || interests.contains("AI/ML")) {
-            newRecs.add(Recommendation("AI Mentor", "Deep Learning with Kotlin", "99% MATCH"))
-        }
-        if (interests.contains("UI/UX")) {
-            newRecs.add(Recommendation("DesignBot", "Generative UI Patterns", "96% MATCH"))
-        }
-        if (interests.contains("Music")) {
-            newRecs.add(Recommendation("Laya", "AI Music Composition", "94% MATCH"))
-        }
-        if (interests.contains("Photography")) {
-            newRecs.add(Recommendation("CapturAI", "Computational Photography", "91% MATCH"))
-        }
-        
-        if (newRecs.size < 3) {
-            newRecs.add(Recommendation("SkillSwap AI", "Smart Networking 101", "90% MATCH"))
-        }
-
-        DataManager.recommendations.clear()
-        DataManager.recommendations.addAll(newRecs)
     }
 }

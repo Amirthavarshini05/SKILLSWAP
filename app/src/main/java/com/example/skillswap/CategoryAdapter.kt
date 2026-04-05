@@ -6,6 +6,7 @@ import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
 class CategoryAdapter(private val categories: List<Category>) :
     RecyclerView.Adapter<CategoryAdapter.CategoryViewHolder>() {
@@ -24,6 +25,14 @@ class CategoryAdapter(private val categories: List<Category>) :
         val category = categories[position]
         holder.tvName.text = category.name
         holder.ivIcon.setImageResource(category.iconRes)
+
+        holder.itemView.setOnClickListener {
+            MaterialAlertDialogBuilder(holder.itemView.context)
+                .setTitle("${category.name} Exploration")
+                .setMessage("Our AI suggests exploring ${category.name} based on current local trends. There are 25+ mentors available nearby in this category.")
+                .setPositiveButton("Browse", null)
+                .show()
+        }
     }
 
     override fun getItemCount(): Int = categories.size
