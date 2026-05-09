@@ -35,7 +35,9 @@ class RecommendationAdapter(private val recList: List<Recommendation>) :
                 .setTitle("AI Match Analysis")
                 .setMessage("Confidence Score: ${rec.matchScore}\n\nLogic: ${rec.reason}\n\nExpert ${rec.userName} is highly rated in ${rec.skillName} and matches your current learning path.")
                 .setPositiveButton("Connect") { _, _ ->
-                    Toast.makeText(holder.itemView.context, "Requesting connection...", Toast.LENGTH_SHORT).show()
+                    // Save to Sent Requests
+                    DataManager.sentRequests.add(0, RequestItem(rec.userName, "Requested to learn ${rec.skillName}", "Pending"))
+                    Toast.makeText(holder.itemView.context, "Request sent to ${rec.userName}!", Toast.LENGTH_SHORT).show()
                 }
                 .setNegativeButton("Close", null)
                 .show()

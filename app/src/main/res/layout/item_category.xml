@@ -5,7 +5,10 @@
     android:layout_height="wrap_content"
     android:orientation="vertical"
     android:gravity="center"
-    android:layout_marginEnd="16dp">
+    android:layout_marginEnd="16dp"
+    android:clickable="true"
+    android:focusable="true"
+    android:stateListAnimator="@animator/lift_on_touch">
 
     <com.google.android.material.card.MaterialCardView
         android:layout_width="60dp"
@@ -22,7 +25,7 @@
             android:layout_height="match_parent"
             android:padding="16dp"
             android:src="@android:drawable/ic_menu_gallery"
-            app:tint="@color/primary" />
+            app:tint="@color/black" />
     </com.google.android.material.card.MaterialCardView>
 
     <TextView

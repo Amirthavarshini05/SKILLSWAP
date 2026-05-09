@@ -37,6 +37,13 @@ android {
     buildFeatures {
         viewBinding = true
     }
+    
+    // Support 16 KB page sizes
+    packaging {
+        jniLibs {
+            useLegacyPackaging = true
+        }
+    }
 }
 
 dependencies {

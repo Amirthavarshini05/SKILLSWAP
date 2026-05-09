@@ -18,9 +18,7 @@ class ProfileActivity : AppCompatActivity() {
         setContentView(R.layout.activity_profile)
 
         val toolbar = findViewById<MaterialToolbar>(R.id.toolbar)
-        toolbar.setNavigationOnClickListener {
-            onBackPressedDispatcher.onBackPressed()
-        }
+        toolbar.setNavigationOnClickListener { finish() }
 
         val tvProfileName = findViewById<TextView>(R.id.tvProfileName)
         val tvProfessionAge = findViewById<TextView>(R.id.tvProfessionAge)
@@ -28,6 +26,7 @@ class ProfileActivity : AppCompatActivity() {
         val tvBio = findViewById<TextView>(R.id.tvBio)
         val chipGroup = findViewById<ChipGroup>(R.id.chipGroupSkills)
         val btnLogout = findViewById<MaterialButton>(R.id.btnLogout)
+        val btnEditProfile = findViewById<MaterialButton>(R.id.btnEditProfile)
 
         // Load data from DataManager
         val profile = DataManager.userProfile
@@ -35,6 +34,7 @@ class ProfileActivity : AppCompatActivity() {
         if (profile.name.isNotEmpty()) {
             tvProfileName.text = profile.name
             tvProfessionAge.text = "${profile.profession}, ${profile.age}"
+            // Fixed: Now showing actual email from profile
             tvProfileEmail.text = profile.email
             tvBio.text = profile.bio
             
@@ -45,26 +45,21 @@ class ProfileActivity : AppCompatActivity() {
                 chip.text = interest
                 chipGroup.addView(chip)
             }
-        } else {
-            // Default/Fallback data if setup wasn't completed
-            tvProfileName.text = "Amirthavarshini"
-            tvProfessionAge.text = "Student, 21"
-            tvProfileEmail.text = "amirtha@skillswap.com"
-            tvBio.text = "Aspiring developer looking to swap skills in Kotlin and UI/UX."
+        }
+
+        btnEditProfile.setOnClickListener {
+            // Take user back to Setup Activity to edit details
+            startActivity(Intent(this, ProfileSetupActivity::class.java))
         }
 
         btnLogout.setOnClickListener {
-            // 1. Sign out from Firebase
             FirebaseAuth.getInstance().signOut()
-            
-            // 2. Clear user session data from DataManager
             DataManager.userProfile = UserProfile()
             DataManager.recommendations.clear()
             DataManager.sentRequests.clear()
 
             Toast.makeText(this, "Logged out successfully", Toast.LENGTH_SHORT).show()
 
-            // 3. Navigate back to Login (MainActivity)
             val intent = Intent(this, MainActivity::class.java)
             intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
             startActivity(intent)

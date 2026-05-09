@@ -10,6 +10,7 @@ import com.google.android.material.button.MaterialButton
 
 class RequestAdapter(
     private val requestList: List<RequestItem>,
+    private val isSentTab: Boolean = false, // Flag to distinguish between Received and Sent
     private val onStatusChanged: (Int, String) -> Unit
 ) : RecyclerView.Adapter<RequestAdapter.RequestViewHolder>() {
 
@@ -33,7 +34,8 @@ class RequestAdapter(
         holder.tvRequestText.text = request.requestText
         holder.tvRequestStatus.text = request.status.uppercase()
 
-        if (request.status.equals("Pending", ignoreCase = true)) {
+        // Hide Accept/Reject buttons if it's the "Sent" tab
+        if (!isSentTab && request.status.equals("Pending", ignoreCase = true)) {
             holder.layoutActions.visibility = View.VISIBLE
         } else {
             holder.layoutActions.visibility = View.GONE

@@ -40,6 +40,7 @@ class RequestsActivity : AppCompatActivity() {
     }
 
     private fun showReceivedRequests() {
+        // isSentTab = false (default)
         adapter = RequestAdapter(DataManager.requestList) { position, status ->
             DataManager.updateRequestStatus(position, status)
             adapter.notifyItemChanged(position)
@@ -48,8 +49,12 @@ class RequestsActivity : AppCompatActivity() {
     }
 
     private fun showSentRequests() {
-        // For sent requests, actions (Accept/Reject) are disabled in the adapter logic
-        adapter = RequestAdapter(DataManager.sentRequests) { _, _ -> }
+        // Explicitly pass isSentTab = true to hide Accept/Reject buttons
+        adapter = RequestAdapter(
+            requestList = DataManager.sentRequests,
+            isSentTab = true,
+            onStatusChanged = { _, _ -> }
+        )
         rvRequests.adapter = adapter
     }
 }

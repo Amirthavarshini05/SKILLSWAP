@@ -4,20 +4,22 @@ import android.content.Intent
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
-import android.view.View
+import android.view.animation.AnimationUtils
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.appbar.MaterialToolbar
-import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
+import com.google.android.material.button.MaterialButton
 import com.google.android.material.textfield.TextInputEditText
+import java.util.Locale
 
 class HomeActivity : AppCompatActivity() {
 
     private lateinit var adapter: SkillAdapter
     private lateinit var recAdapter: RecommendationAdapter
     private lateinit var catAdapter: CategoryAdapter
+    private lateinit var etSearch: TextInputEditText
     private var filteredList = mutableListOf<Skill>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -28,12 +30,21 @@ class HomeActivity : AppCompatActivity() {
         val rvSkills = findViewById<RecyclerView>(R.id.rvSkills)
         val rvRecommendations = findViewById<RecyclerView>(R.id.rvRecommendations)
         val rvCategories = findViewById<RecyclerView>(R.id.rvCategories)
-        val etSearch = findViewById<TextInputEditText>(R.id.etSearch)
-        val btnAddSkill = findViewById<ExtendedFloatingActionButton>(R.id.btnAddSkill)
-        val tvRecommendedTitle = findViewById<TextView>(R.id.tvRecommendedTitle) ?: null
+        etSearch = findViewById(R.id.etSearch)
+        val btnAddSkill = findViewById<MaterialButton>(R.id.btnAddSkill)
+        val tvSeeAllRecs = findViewById<TextView>(R.id.tvSeeAllRecs)
+
+        // Apply Entrance Animation to RecyclerViews
+        val animation = AnimationUtils.loadAnimation(this, R.anim.fade_in_up)
+        rvSkills.startAnimation(animation)
+        rvRecommendations.startAnimation(animation)
 
         toolbar.setOnMenuItemClickListener { menuItem ->
             when (menuItem.itemId) {
+                R.id.action_my_skills -> {
+                    startActivity(Intent(this, MySkillsActivity::class.java))
+                    true
+                }
                 R.id.action_requests -> {
                     startActivity(Intent(this, RequestsActivity::class.java))
                     true
@@ -46,22 +57,23 @@ class HomeActivity : AppCompatActivity() {
             }
         }
 
+        tvSeeAllRecs?.setOnClickListener {
+            etSearch.setText("")
+            filterSkills("")
+            findViewById<androidx.core.widget.NestedScrollView>(R.id.nestedScrollView)?.smoothScrollTo(0, 0)
+        }
+
         // Setup Categories
-        catAdapter = CategoryAdapter(DataManager.categories)
+        catAdapter = CategoryAdapter(DataManager.categories) { categoryName ->
+            etSearch.setText(categoryName)
+        }
         rvCategories.layoutManager = LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false)
         rvCategories.adapter = catAdapter
 
-        // ML: Smart AI Recommendations based on User Interests
-        val smartRecs = MLCVUtils.getSmartRecommendations(
-            DataManager.skillList,
-            DataManager.userProfile.interests
-        )
-        recAdapter = RecommendationAdapter(smartRecs)
-        rvRecommendations.layoutManager = LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false)
-        rvRecommendations.adapter = recAdapter
+        // Refresh dynamic UI components
+        updateLocationAndRecs()
 
         // Setup Skills List
-        filteredList.addAll(DataManager.skillList)
         adapter = SkillAdapter(filteredList)
         rvSkills.layoutManager = LinearLayoutManager(this)
         rvSkills.adapter = adapter
@@ -81,26 +93,38 @@ class HomeActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        refreshRecommendations()
-        filterSkills("") 
+        updateLocationAndRecs()
+        filterSkills(etSearch.text.toString()) 
     }
 
-    private fun refreshRecommendations() {
+    private fun updateLocationAndRecs() {
+        val user = DataManager.userProfile
+        
+        for (skill in DataManager.skillList) {
+            val dist = LocationUtils.calculateEuclideanDistance(user.lat, user.lng, skill.lat, skill.lng)
+            skill.distance = String.format(Locale.US, "%.1f km away", dist)
+        }
+        
+        DataManager.skillList.sortBy { it.distance.replace(" km away", "").toDoubleOrNull() ?: 999.0 }
+
         val smartRecs = MLCVUtils.getSmartRecommendations(
             DataManager.skillList,
-            DataManager.userProfile.interests
+            user.interests
         )
-        // Update adapter with new recommendations
+        val rvRecommendations = findViewById<RecyclerView>(R.id.rvRecommendations)
         recAdapter = RecommendationAdapter(smartRecs)
-        findViewById<RecyclerView>(R.id.rvRecommendations).adapter = recAdapter
+        rvRecommendations.layoutManager = LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false)
+        rvRecommendations.adapter = recAdapter
     }
 
     private fun filterSkills(query: String) {
         filteredList.clear()
+        val otherSkills = DataManager.skillList.filter { it.userName != "You" }
+        
         if (query.isEmpty()) {
-            filteredList.addAll(DataManager.skillList)
+            filteredList.addAll(otherSkills)
         } else {
-            for (skill in DataManager.skillList) {
+            for (skill in otherSkills) {
                 if (skill.skillName.contains(query, ignoreCase = true) ||
                     skill.userName.contains(query, ignoreCase = true) ||
                     skill.category.contains(query, ignoreCase = true)

@@ -18,7 +18,6 @@ class SkillAdapter(private val skillList: List<Skill>) :
         val tvUserName: TextView = itemView.findViewById(R.id.tvUserName)
         val tvSkillName: TextView = itemView.findViewById(R.id.tvSkillName)
         val tvSkillDesc: TextView = itemView.findViewById(R.id.tvSkillDesc)
-        val tvRating: TextView = itemView.findViewById(R.id.tvRating)
         val tvLevel: TextView = itemView.findViewById(R.id.tvLevel)
         val chipCategory: Chip = itemView.findViewById(R.id.chipCategory)
         val btnRequest: MaterialButton = itemView.findViewById(R.id.btnRequest)
@@ -34,7 +33,6 @@ class SkillAdapter(private val skillList: List<Skill>) :
         holder.tvUserName.text = skill.userName
         holder.tvSkillName.text = skill.skillName
         holder.tvSkillDesc.text = skill.description
-        holder.tvRating.text = "★ ${skill.rating}"
         holder.tvLevel.text = "Level: ${skill.level}"
         holder.chipCategory.text = skill.category
 

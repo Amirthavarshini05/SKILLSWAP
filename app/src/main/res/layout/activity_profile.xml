@@ -5,10 +5,11 @@
     android:layout_height="match_parent"
     android:background="@color/background">
 
+    <!-- Themed Header Background -->
     <View
         android:id="@+id/headerBackground"
         android:layout_width="match_parent"
-        android:layout_height="240dp"
+        android:layout_height="272dp"
         android:background="@drawable/bg_gradient_header"
         app:layout_constraintTop_toTopOf="parent" />
 
@@ -21,6 +22,7 @@
         app:title="Professional Profile"
         app:titleCentered="true"
         app:titleTextColor="@color/white"
+        android:layout_marginTop="32dp"
         app:layout_constraintTop_toTopOf="parent" />
 
     <androidx.core.widget.NestedScrollView
@@ -140,6 +142,14 @@
                         app:chipSpacingHorizontal="8dp">
                         <!-- Chips will be added here -->
                     </com.google.android.material.chip.ChipGroup>
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnEditProfile"
+                        android:layout_width="match_parent"
+                        android:layout_height="56dp"
+                        android:text="Edit Profile"
+                        android:layout_marginBottom="16dp"
+                        app:cornerRadius="16dp" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnLogout"
