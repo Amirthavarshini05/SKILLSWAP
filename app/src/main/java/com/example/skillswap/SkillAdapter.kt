@@ -5,7 +5,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import android.widget.Toast
-import androidx.appcompat.app.AlertDialog
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.chip.Chip
@@ -19,6 +18,7 @@ class SkillAdapter(private val skillList: List<Skill>) :
         val tvSkillName: TextView = itemView.findViewById(R.id.tvSkillName)
         val tvSkillDesc: TextView = itemView.findViewById(R.id.tvSkillDesc)
         val tvLevel: TextView = itemView.findViewById(R.id.tvLevel)
+        val tvDistance: TextView = itemView.findViewById(R.id.tvDistance)
         val chipCategory: Chip = itemView.findViewById(R.id.chipCategory)
         val btnRequest: MaterialButton = itemView.findViewById(R.id.btnRequest)
     }
@@ -34,24 +34,31 @@ class SkillAdapter(private val skillList: List<Skill>) :
         holder.tvSkillName.text = skill.skillName
         holder.tvSkillDesc.text = skill.description
         holder.tvLevel.text = "Level: ${skill.level}"
+        holder.tvDistance.text = skill.distance
         holder.chipCategory.text = skill.category
 
-        // Click Logic: Show AI Analysis Dialog
+        // AI Match Dialog
         holder.itemView.setOnClickListener {
             MaterialAlertDialogBuilder(holder.itemView.context)
-                .setTitle("AI Skill Analysis")
-                .setMessage("We analyzed ${skill.userName}'s ${skill.skillName} skill. Based on your profile as a ${DataManager.userProfile.profession}, this is a 90% match for your learning path.")
-                .setPositiveButton("Connect") { _, _ ->
-                    Toast.makeText(holder.itemView.context, "Connecting...", Toast.LENGTH_SHORT).show()
-                }
-                .setNegativeButton("Close", null)
+                .setTitle("AI Match Analysis")
+                .setMessage("Expert ${skill.userName} is a top choice for learning ${skill.skillName}. Based on your Euclidean proximity, they are only ${skill.distance} away!")
+                .setPositiveButton("View Profile", null)
                 .show()
         }
 
         holder.btnRequest.setOnClickListener {
-            // Track Sent Request separately
-            DataManager.sentRequests.add(0, RequestItem(skill.userName, "Requested to learn ${skill.skillName}", "Pending"))
-            Toast.makeText(holder.itemView.context, "Request sent to ${skill.userName}!", Toast.LENGTH_SHORT).show()
+            // SYNCED TO FIREBASE
+            FirebaseManager.sendRequest(
+                receiverName = skill.userName,
+                receiverId = skill.userId,
+                requestText = "Requested to swap: ${skill.skillName}"
+            ) { success ->
+                if (success) {
+                    Toast.makeText(holder.itemView.context, "Swap request sent to Cloud!", Toast.LENGTH_SHORT).show()
+                } else {
+                    Toast.makeText(holder.itemView.context, "Failed to send request. Check connection.", Toast.LENGTH_SHORT).show()
+                }
+            }
         }
     }
 

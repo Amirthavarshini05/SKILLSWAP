@@ -1,15 +1,16 @@
 package com.example.skillswap
 
 data class Recommendation(
-    val userName: String,
-    val skillName: String,
-    val matchScore: String,
+    val userId: String = "",
+    val userName: String = "",
+    val skillName: String = "",
+    val matchScore: String = "",
     val reason: String = "Matched based on your interests"
 )
 
 data class UserProfile(
     var name: String = "",
-    var email: String = "user@example.com",
+    var email: String = "",
     var age: String = "",
     var profession: String = "",
     var locationString: String = "",
@@ -32,33 +33,20 @@ object DataManager {
     val categories = listOf(
         Category("Tech", android.R.drawable.ic_menu_gallery),
         Category("Design", android.R.drawable.ic_menu_edit),
-        Category("Music", android.R.drawable.ic_lock_power_off), // Darker icon
+        Category("Music", android.R.drawable.ic_lock_power_off), 
         Category("Cooking", android.R.drawable.ic_menu_set_as),
         Category("Business", android.R.drawable.ic_menu_agenda),
         Category("Art", android.R.drawable.ic_menu_compass)
     )
 
-    // Skills from OTHERS
-    val skillList: MutableList<Skill> = mutableListOf(
-        Skill("Arun", "Guitar", "Beginner guitar lessons", "Music", "Intermediate", "0.5 km away", 12.9716, 77.5946),
-        Skill("Divya", "Math", "School-level and aptitude math", "General", "Expert", "0.8 km away", 13.0100, 80.2000),
-        Skill("Priya", "Java", "Can teach Java basics and OOP", "Tech", "Expert", "1.2 km away", 13.0500, 80.2500),
-        Skill("Rahul", "Python", "Python programming for beginners", "Tech", "Intermediate", "2.1 km away", 19.0760, 72.8777),
-        Skill("AI Mentor", "Kotlin", "Master Kotlin with AI-driven learning paths", "Tech", "Expert", "Remote", 28.6139, 77.2090),
-        Skill("Meena", "UI/UX", "Can teach Figma and wireframing", "Design", "Expert", "3.0 km away", 11.0168, 76.9558)
-    )
-
+    val skillList: MutableList<Skill> = mutableListOf()
     val mySkills: MutableList<Skill> = mutableListOf()
-
-    val requestList: MutableList<RequestItem> = mutableListOf(
-        RequestItem("Arun", "Requested to learn Java", "Pending"),
-        RequestItem("Meena", "Requested to learn Guitar", "Accepted"),
-        RequestItem("Divya", "Requested UI/UX exchange", "Rejected")
-    )
-
-    val sentRequests: MutableList<RequestItem> = mutableListOf()
-
     val recommendations: MutableList<Recommendation> = mutableListOf()
+    val sentRequests: MutableList<RequestItem> = mutableListOf()
+    val requestList: MutableList<RequestItem> = mutableListOf()
+
+    // Global session state to ensure verification persists correctly during AddSkill process
+    var isCurrentSkillVerified: Boolean = false
 
     fun addMySkill(skill: Skill) {
         mySkills.add(0, skill)

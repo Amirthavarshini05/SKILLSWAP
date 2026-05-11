@@ -12,7 +12,7 @@
     android:clickable="true"
     android:focusable="true"
     android:foreground="?attr/selectableItemBackground"
-    android:stateListAnimator="@animator/lift_on_touch"> <!-- ADDED HOVER ANIMATION -->
+    android:stateListAnimator="@animator/lift_on_touch">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -59,6 +59,15 @@
                     android:textSize="12sp"
                     android:textColor="@color/onSurfaceVariant" />
             </LinearLayout>
+
+            <ImageView
+                android:id="@+id/ivVerified"
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:src="@android:drawable/checkbox_on_background"
+                app:tint="@color/success"
+                android:visibility="gone"
+                android:contentDescription="Verified" />
         </LinearLayout>
 
         <LinearLayout

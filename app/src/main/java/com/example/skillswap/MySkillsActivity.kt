@@ -24,7 +24,15 @@ class MySkillsActivity : AppCompatActivity() {
         rvMySkills = findViewById(R.id.rvMySkills)
         rvMySkills.layoutManager = LinearLayoutManager(this)
 
-        setupAdapter()
+        fetchMySkills()
+    }
+
+    private fun fetchMySkills() {
+        FirebaseManager.fetchMySkills { skills ->
+            DataManager.mySkills.clear()
+            DataManager.mySkills.addAll(skills)
+            setupAdapter()
+        }
     }
 
     private fun setupAdapter() {
@@ -38,9 +46,14 @@ class MySkillsActivity : AppCompatActivity() {
                     .setTitle("Delete Skill")
                     .setMessage("Are you sure you want to remove this skill from your profile?")
                     .setPositiveButton("Delete") { _, _ ->
-                        DataManager.deleteMySkill(position)
-                        adapter.notifyDataSetChanged()
-                        Toast.makeText(this, "Skill deleted", Toast.LENGTH_SHORT).show()
+                        val skillId = DataManager.mySkills[position].id
+                        FirebaseManager.deleteSkill(skillId) { success ->
+                            if (success) {
+                                DataManager.deleteMySkill(position)
+                                adapter.notifyDataSetChanged()
+                                Toast.makeText(this, "Skill deleted from Cloud", Toast.LENGTH_SHORT).show()
+                            }
+                        }
                     }
                     .setNegativeButton("Cancel", null)
                     .show()
@@ -62,9 +75,13 @@ class MySkillsActivity : AppCompatActivity() {
                 val newDesc = input.text.toString().trim()
                 if (newDesc.isNotEmpty()) {
                     val updatedSkill = skill.copy(description = newDesc)
-                    DataManager.updateMySkill(position, updatedSkill)
-                    adapter.notifyItemChanged(position)
-                    Toast.makeText(this, "Skill updated!", Toast.LENGTH_SHORT).show()
+                    FirebaseManager.updateSkill(updatedSkill) { success ->
+                        if (success) {
+                            DataManager.updateMySkill(position, updatedSkill)
+                            adapter.notifyItemChanged(position)
+                            Toast.makeText(this, "Skill updated in Cloud!", Toast.LENGTH_SHORT).show()
+                        }
+                    }
                 }
             }
             .setNegativeButton("Cancel", null)

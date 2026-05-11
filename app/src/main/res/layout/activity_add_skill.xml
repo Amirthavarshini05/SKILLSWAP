@@ -9,8 +9,8 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@drawable/bg_gradient_header"
-        android:paddingTop="32dp"
-        app:elevation="0dp">
+        android:paddingTop="8dp"
+        app:elevation="0dp"> <!-- Aligned Header Level -->
 
         <com.google.android.material.appbar.CollapsingToolbarLayout
             android:layout_width="match_parent"
@@ -76,8 +76,18 @@
                     android:layout_height="56dp"
                     android:text="AI Scan Certificate"
                     app:icon="@android:drawable/ic_menu_camera"
-                    android:layout_marginBottom="24dp"
+                    android:layout_marginBottom="16dp"
                     app:cornerRadius="16dp" />
+
+                <com.google.android.material.imageview.ShapeableImageView
+                    android:id="@+id/ivCertPreview"
+                    android:layout_width="match_parent"
+                    android:layout_height="120dp"
+                    android:layout_marginBottom="24dp"
+                    android:scaleType="centerCrop"
+                    android:visibility="gone"
+                    android:background="@color/surfaceVariant"
+                    app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Medium" />
 
                 <com.google.android.material.textfield.TextInputLayout
                     android:id="@+id/tilSkillName"

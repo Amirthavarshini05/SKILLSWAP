@@ -10,6 +10,7 @@ import com.google.android.material.button.MaterialButton
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
 import com.google.android.material.textfield.TextInputEditText
+import com.google.firebase.auth.FirebaseAuth
 
 class ProfileSetupActivity : AppCompatActivity() {
 
@@ -25,10 +26,15 @@ class ProfileSetupActivity : AppCompatActivity() {
         val chipGroup = findViewById<ChipGroup>(R.id.chipGroupInterests)
         val btnFinish = findViewById<MaterialButton>(R.id.btnFinishSetup)
 
-        // PRE-FILL LOGIC: Show previously entered details when editing
+        // Get data from Intent (if coming from Signup)
+        val signupName = intent.getStringExtra("user_name")
+        val signupEmail = intent.getStringExtra("user_email")
+
+        // PRE-FILL LOGIC: Show previously entered details including Location and Interests
         val profile = DataManager.userProfile
-        if (profile.name.isNotEmpty()) {
-            etName.setText(profile.name)
+        
+        if (profile.name.isNotEmpty() || signupName != null) {
+            etName.setText(signupName ?: profile.name)
             etAge.setText(profile.age)
             etProfession.setText(profile.profession)
             etLocation.setText(profile.locationString)
@@ -62,9 +68,11 @@ class ProfileSetupActivity : AppCompatActivity() {
                 Toast.makeText(this, "Please fill all details and select at least one interest", Toast.LENGTH_SHORT).show()
             } else {
                 val coords = LocationUtils.getCoordinates(locationStr)
+                val finalEmail = signupEmail ?: profile.email ?: FirebaseAuth.getInstance().currentUser?.email ?: "user@example.com"
                 
-                DataManager.userProfile = UserProfile(
+                val updatedProfile = UserProfile(
                     name = name,
+                    email = finalEmail,
                     age = age,
                     profession = profession,
                     locationString = locationStr,
@@ -77,21 +85,20 @@ class ProfileSetupActivity : AppCompatActivity() {
                 btnFinish.text = "AI Optimizing Profile..."
                 btnFinish.isEnabled = false
 
-                Handler(Looper.getMainLooper()).postDelayed({
-                    val smartRecs = MLCVUtils.getSmartRecommendations(
-                        DataManager.skillList,
-                        selectedInterests
-                    )
-                    
-                    DataManager.recommendations.clear()
-                    DataManager.recommendations.addAll(smartRecs)
-                    
-                    Toast.makeText(this, "Profile updated successfully!", Toast.LENGTH_LONG).show()
-                    
-                    val intent = Intent(this, HomeActivity::class.java)
-                    intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-                    startActivity(intent)
-                }, 1500)
+                FirebaseManager.saveUserProfile(updatedProfile) { success ->
+                    if (success) {
+                        DataManager.userProfile = updatedProfile
+                        Toast.makeText(this, "Cloud Sync Successful!", Toast.LENGTH_SHORT).show()
+                        
+                        val intent = Intent(this, HomeActivity::class.java)
+                        intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+                        startActivity(intent)
+                    } else {
+                        btnFinish.text = "Try Again"
+                        btnFinish.isEnabled = true
+                        Toast.makeText(this, "Error saving to cloud", Toast.LENGTH_SHORT).show()
+                    }
+                }
             }
         }
     }

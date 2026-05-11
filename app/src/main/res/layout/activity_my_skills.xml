@@ -9,7 +9,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@drawable/bg_gradient_header"
-        android:paddingTop="32dp"> <!-- Aligned with Profile -->
+        android:paddingTop="8dp"> <!-- Aligned Header level -->
 
         <com.google.android.material.appbar.MaterialToolbar
             android:id="@+id/toolbar"

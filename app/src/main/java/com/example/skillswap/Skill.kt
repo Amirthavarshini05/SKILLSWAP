@@ -1,9 +1,11 @@
 package com.example.skillswap
 
 data class Skill(
-    val userName: String,
-    val skillName: String,
-    val description: String,
+    val id: String = "", // Unique ID for Firebase
+    val userId: String = "", // ID of the user who created it
+    val userName: String = "",
+    val skillName: String = "",
+    val description: String = "",
     val category: String = "General",
     val level: String = "Intermediate",
     var distance: String = "2.5 km away",

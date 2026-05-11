@@ -33,11 +33,18 @@ class RecommendationAdapter(private val recList: List<Recommendation>) :
         val showDialog = {
             MaterialAlertDialogBuilder(holder.itemView.context)
                 .setTitle("AI Match Analysis")
-                .setMessage("Confidence Score: ${rec.matchScore}\n\nLogic: ${rec.reason}\n\nExpert ${rec.userName} is highly rated in ${rec.skillName} and matches your current learning path.")
+                .setMessage("Confidence Score: ${rec.matchScore}\n\nLogic: ${rec.reason}\n\nExpert ${rec.userName} is highly rated in ${rec.skillName} and matches your profile.")
                 .setPositiveButton("Connect") { _, _ ->
-                    // Save to Sent Requests
-                    DataManager.sentRequests.add(0, RequestItem(rec.userName, "Requested to learn ${rec.skillName}", "Pending"))
-                    Toast.makeText(holder.itemView.context, "Request sent to ${rec.userName}!", Toast.LENGTH_SHORT).show()
+                    // SYNCED TO FIREBASE
+                    FirebaseManager.sendRequest(
+                        receiverName = rec.userName,
+                        receiverId = rec.userId,
+                        requestText = "AI Match: Interest in ${rec.skillName}"
+                    ) { success ->
+                        if (success) {
+                            Toast.makeText(holder.itemView.context, "Cloud request sent to ${rec.userName}!", Toast.LENGTH_SHORT).show()
+                        }
+                    }
                 }
                 .setNegativeButton("Close", null)
                 .show()

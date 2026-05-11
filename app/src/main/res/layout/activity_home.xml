@@ -10,7 +10,7 @@
         android:layout_height="wrap_content"
         android:background="@drawable/bg_gradient_header"
         app:elevation="0dp"
-        android:paddingTop="12dp"> <!-- Moved somewhat upper as requested -->
+        android:paddingTop="0dp"> <!-- Moved to the very top -->
 
         <com.google.android.material.appbar.CollapsingToolbarLayout
             android:layout_width="match_parent"
@@ -195,7 +195,7 @@
                     style="@style/Widget.Material3.Button.TonalButton"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Add Your Skill"
+                    android:text="+ Add Your Skill"
                     android:textSize="12sp"
                     android:textColor="@color/success"
                     app:backgroundTint="@color/white"

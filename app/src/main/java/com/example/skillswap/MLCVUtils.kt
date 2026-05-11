@@ -23,39 +23,65 @@ object MLCVUtils {
         userName: String,
         onResult: (VerificationResult) -> Unit
     ) {
+        val cleanName = userName.trim()
+        val cleanSkill = targetSkill.trim()
+        
+        if (cleanName.length < 2 || cleanName.equals("User", ignoreCase = true)) {
+            onResult(VerificationResult(false, "AI: Please update your real name in Profile first."))
+            return
+        }
+
         val image = InputImage.fromBitmap(bitmap, 0)
         val recognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
 
         recognizer.process(image)
             .addOnSuccessListener { visionText ->
                 val detectedText = visionText.text
+                val detectedTextLower = detectedText.lowercase()
                 
-                // Check for Skill Keywords
-                val hasSkill = detectedText.contains(targetSkill, ignoreCase = true) ||
-                        detectedText.contains("Certificate", ignoreCase = true) ||
-                        detectedText.contains("Completion", ignoreCase = true)
+                // 1. Flexible Name Matching
+                val cleanNameLower = cleanName.lowercase()
+                val nameParts = cleanNameLower.split(" ", "-", ".").filter { it.length > 2 }
+                val hasFullName = detectedTextLower.contains(cleanNameLower)
+                val hasNameParts = nameParts.isNotEmpty() && nameParts.all { part -> 
+                    detectedTextLower.contains(part) 
+                }
                 
-                // Check if user's name is present
-                val hasName = detectedText.contains(userName, ignoreCase = true)
+                val hasName = hasFullName || hasNameParts
 
-                val isVerified = hasSkill && hasName
-
-                val message = when {
-                    isVerified -> "AI: Certificate Verified for $userName and $targetSkill!"
-                    !hasName -> "AI: Validation failed. Name '$userName' not found on certificate."
-                    else -> "AI: Validation failed. Skill keywords for '$targetSkill' not found."
+                // 2. Skill & Certificate Keywords
+                val cleanSkillLower = cleanSkill.lowercase()
+                val skillParts = cleanSkillLower.split(" ").filter { it.length > 3 }
+                val hasFullSkill = if (cleanSkill.isNotBlank()) detectedTextLower.contains(cleanSkillLower) else false
+                val hasSkillParts = skillParts.isNotEmpty() && skillParts.any { part -> 
+                    detectedTextLower.contains(part) 
                 }
 
-                onResult(
-                    VerificationResult(
-                        isVerified = isVerified,
-                        message = message,
-                        extractedText = detectedText
-                    )
-                )
+                val hasCertKeywords = detectedTextLower.contains("certificate") ||
+                        detectedTextLower.contains("completion") ||
+                        detectedTextLower.contains("award") ||
+                        detectedTextLower.contains("presented to") ||
+                        detectedTextLower.contains("verified") ||
+                        detectedTextLower.contains("achievement") ||
+                        detectedTextLower.contains("diploma") ||
+                        detectedTextLower.contains("training") ||
+                        detectedTextLower.contains("course")
+                
+                // Final Decision: Success if name matches AND (skill matches OR certificate markers found)
+                val isVerified = hasName && (hasFullSkill || hasSkillParts || hasCertKeywords)
+
+                val message = if (isVerified) {
+                    "MATCHED: Verification successful for $cleanName!"
+                } else if (!hasName) {
+                    "AI FAILED: Name '$cleanName' not found on the certificate. Ensure it matches your Profile name."
+                } else {
+                    "AI FAILED: Skill '$cleanSkill' or certificate markers not detected on this document."
+                }
+
+                onResult(VerificationResult(isVerified, message, detectedText))
             }
             .addOnFailureListener { 
-                onResult(VerificationResult(false, "Scanning error: ${it.message}"))
+                onResult(VerificationResult(false, "AI ERROR: Scan failed. ${it.localizedMessage}"))
             }
     }
 

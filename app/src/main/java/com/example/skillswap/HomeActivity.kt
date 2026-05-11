@@ -6,6 +6,7 @@ import android.text.Editable
 import android.text.TextWatcher
 import android.view.animation.AnimationUtils
 import android.widget.TextView
+import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -70,9 +71,6 @@ class HomeActivity : AppCompatActivity() {
         rvCategories.layoutManager = LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false)
         rvCategories.adapter = catAdapter
 
-        // Refresh dynamic UI components
-        updateLocationAndRecs()
-
         // Setup Skills List
         adapter = SkillAdapter(filteredList)
         rvSkills.layoutManager = LinearLayoutManager(this)
@@ -89,12 +87,38 @@ class HomeActivity : AppCompatActivity() {
         btnAddSkill.setOnClickListener {
             startActivity(Intent(this, AddSkillActivity::class.java))
         }
+
+        // Initial Data Fetch from Cloud
+        fetchDataFromFirebase()
     }
 
     override fun onResume() {
         super.onResume()
-        updateLocationAndRecs()
-        filterSkills(etSearch.text.toString()) 
+        fetchDataFromFirebase()
+    }
+
+    private fun fetchDataFromFirebase() {
+        // Fetch User Profile
+        FirebaseManager.fetchUserProfile { profile ->
+            profile?.let {
+                DataManager.userProfile = it
+                // After profile is fetched, we can fetch skills and calculate distances
+                fetchSkillsAndRecs()
+            } ?: run {
+                // If profile not found, maybe redirect to setup or use default
+                fetchSkillsAndRecs()
+            }
+        }
+    }
+
+    private fun fetchSkillsAndRecs() {
+        FirebaseManager.fetchOtherSkills { skills ->
+            DataManager.skillList.clear()
+            DataManager.skillList.addAll(skills)
+            
+            updateLocationAndRecs()
+            filterSkills(etSearch.text.toString())
+        }
     }
 
     private fun updateLocationAndRecs() {
@@ -119,7 +143,8 @@ class HomeActivity : AppCompatActivity() {
 
     private fun filterSkills(query: String) {
         filteredList.clear()
-        val otherSkills = DataManager.skillList.filter { it.userName != "You" }
+        // Filter out User's Own Skills (handled by Firebase query, but double checking)
+        val otherSkills = DataManager.skillList.filter { it.userName != "You" && it.userName != DataManager.userProfile.name }
         
         if (query.isEmpty()) {
             filteredList.addAll(otherSkills)
